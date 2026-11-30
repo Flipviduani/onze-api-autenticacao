@@ -13,6 +13,7 @@ import br.com.viduink.onze_api_autenticacao.repositories.UsuarioRepository;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -31,6 +32,12 @@ public class UsuarioService {
 
     @Autowired
     private PerfilRepository perfilRepository;
+
+    @Value("${jwt.secret}")
+    private String jwtSecret;
+
+    @Value("${jwt.expiration}")
+    private Long jwtExpiration;
 
     /*
         Método para implementaro fluxo de cadastro do usuário
@@ -118,19 +125,17 @@ public class UsuarioService {
     //Metodo privado auxiliar para gerar um TOKEN JWT:
 
     private String gerarToken(Usuario usuario){
-        //Chave para criptografar e assinar o token
-        var chaveAssinatura = "c9237f2f-ca98-4966-a8b6-0513db8c6c21";
 
         //Gerar o Token JWT:
         Instant agora = Instant.now();
-        Instant dataExpiracao = agora.plusMillis(3600000); //1 hora
+        Instant dataExpiracao = agora.plusMillis(jwtExpiration); //1 hora
 
         return Jwts.builder()
                 .setSubject(usuario.getEmail()) //Usuário que gerou o TOKEN JWT
                 .claim("role", usuario.getPerfil().getNome()) //Perfil do usuário
                 .setIssuedAt(Date.from(agora)) //Data e hora de geração do TOKEN
                 .setExpiration(Date.from(dataExpiracao)) //Data de exíração do token
-                .signWith(SignatureAlgorithm.HS256, chaveAssinatura) //Chave secreta para criptografia
+                .signWith(SignatureAlgorithm.HS256, jwtSecret) //Chave secreta para criptografia
                 .compact(); //Retornar o TOKEN
     }
 }

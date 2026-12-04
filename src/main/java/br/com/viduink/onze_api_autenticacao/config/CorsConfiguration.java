@@ -8,7 +8,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class CorsConfiguration implements WebMvcConfigurer {
 
-    @Value("&[]{cors.enable}")
+    @Value("${cors.enable}")
     private String corsEnable;
 
     @Override
